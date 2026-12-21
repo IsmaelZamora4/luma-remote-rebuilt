@@ -12,10 +12,11 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - name: Test dependencies
-        run: |
-          npm ci --ignore-scripts
-          npx playwright install --with-deps chromium
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm run test:unit
+      - name: Browser dependencies
+        run: npx playwright install --with-deps chromium
       - name: Caddy 2.11.9
         run: |
           curl -fL --retry 3 https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.tar.gz -o "$RUNNER_TEMP/proxy.tar.gz"
@@ -24,5 +25,4 @@ jobs:
           tar -xzf "$RUNNER_TEMP/proxy.tar.gz" -C "$RUNNER_TEMP/proxy" caddy
           echo "$RUNNER_TEMP/proxy" >> "$GITHUB_PATH"
       - run: caddy validate --config server/Caddyfile --adapter caddyfile
-      - run: npm run check
-      - run: npm test
+      - run: npm run test:integration

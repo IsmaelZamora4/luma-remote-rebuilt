@@ -8,7 +8,9 @@
   "scripts": {
     "prepare:release": "node tools/release.mjs",
     "check": "node tools/release.mjs --verify && node --check web/main.js && node --check web/tv-client.js && node --check web/library.js && node --check web/household.js && node --check web/gestures.js && node --check web/install.js && node --check web/worker.js",
-    "test": "playwright test"
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:integration": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

@@ -53,6 +53,8 @@ $env:CADDY_BIN = 'C:\Herramientas\caddy.exe' # si no está en PATH
 npm test
 ```
 
+`npm test` ejecuta primero las pruebas unitarias de `node:test` y después las de integración con navegador y Caddy. Puedes ejecutarlas por separado con `npm run test:unit` y `npm run test:integration`. Las unitarias no requieren Caddy ni descargar un navegador. CI comprueba las unitarias antes de instalar las dependencias del navegador.
+
 Tras editar `web/`, ejecuta `npm run prepare:release` y guarda `web/release.js`. La versión se calcula por contenido, normalizando los finales de línea entre Windows y Linux. El worker precarga una versión completa y espera aceptación para reemplazarla.
 
 Las pruebas usan Caddy real y un servidor simulado. La validación de su CA aislada se omite **solo dentro del navegador de pruebas**; en el iPhone se debe confiar en la CA real.
@@ -72,6 +74,8 @@ Las pruebas usan Caddy real y un servidor simulado. La validación de su CA aisl
 Este cliente se ha escrito de nuevo: no se importan archivos ni commits del repositorio anterior. Se han consultado las operaciones del protocolo de [NEO TV](https://github.com/GONZALOcarreno99/neo-tv) para interoperar con su servidor. Ese proyecto sigue teniendo su propia autoría y licencia. Luma no se presenta como una reescritura del servidor de TV ni como un producto oficial de NEO.
 
 Consulta [el contrato de compatibilidad](docs/protocol.md), [las decisiones de implementación](docs/decisions.md) y [las fuentes técnicas](docs/references.md).
+
+La [revisión y plan de mejora](docs/improvement-plan.md) y la [guía de pruebas](docs/testing.md) describen los fallos corregidos y el alcance de la verificación.
 
 ## Licencia
 

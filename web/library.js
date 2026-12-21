@@ -3,8 +3,15 @@ import { readTable } from './tv-client.js';
 export function mountLibrary(client, perform, report) {
   const apps = document.getElementById('appList');
   const choices = document.getElementById('careChoices');
+  const controls = document.getElementById('careControls');
   let reviewed = false;
   let careBusy = false;
+  let reviewing = false;
+  let reviewRevision = 0;
+  function syncCareControls() {
+    controls.disabled = !client.connected || careBusy || reviewing;
+    choices.disabled = !reviewed;
+  }
   async function refreshApps() {
     const data = await client.call('/apps');
     if (!Array.isArray(data)) throw new Error('La TV no ha devuelto una lista de aplicaciones válida.');
@@ -25,39 +32,50 @@ export function mountLibrary(client, perform, report) {
     if (!apps.children.length) apps.textContent = 'La TV todavía no tiene aplicaciones disponibles para abrir.';
   }
   async function refreshCare() {
-    if (careBusy) throw new Error('Espera a que termine el mantenimiento.');
-    const [list, state] = await Promise.all([
-      client.call('/opt', { do: 'lista' }, { text: true }),
-      client.call('/opt', { do: 'estado' }, { text: true }),
-    ]);
-    const legend = document.createElement('legend'); legend.textContent = 'Elige qué aplicaciones desactivar';
-    choices.replaceChildren(legend);
-    for (const row of readTable(list)) {
-      if (row.length < 5 || !/^[\w]+(?:\.[\w]+)+$/.test(row[0])) continue;
-      const [pkg, , recommended, state, description] = row;
-      const label = document.createElement('label'); label.className = 'choice';
-      const input = document.createElement('input'); input.type = 'checkbox'; input.value = pkg; input.name = 'package';
-      input.disabled = state !== 'activa'; input.checked = !input.disabled && recommended === '1';
-      const words = document.createElement('span'); words.textContent = description;
-      const hint = document.createElement('small'); hint.textContent = input.disabled ? 'Ya está desactivada' : recommended === '1' ? 'Sugerida por la TV' : 'Opcional';
-      words.append(hint); label.append(input, words); choices.append(label);
+    if (careBusy || reviewing) throw new Error('Espera a que termine la operación en curso.');
+    const revision = ++reviewRevision;
+    reviewed = false; reviewing = true; syncCareControls();
+    try {
+      const [list, state] = await Promise.all([
+        client.call('/opt', { do: 'lista' }, { text: true }),
+        client.call('/opt', { do: 'estado' }, { text: true }),
+      ]);
+      if (revision !== reviewRevision || !client.connected) return;
+      const legend = document.createElement('legend'); legend.textContent = 'Elige qué aplicaciones desactivar';
+      choices.replaceChildren(legend);
+      for (const row of readTable(list)) {
+        if (row.length < 5 || !/^[\w]+(?:\.[\w]+)+$/.test(row[0])) continue;
+        const [pkg, , recommended, state, description] = row;
+        const label = document.createElement('label'); label.className = 'choice';
+        const input = document.createElement('input'); input.type = 'checkbox'; input.value = pkg; input.name = 'package';
+        input.disabled = state !== 'activa'; input.checked = !input.disabled && recommended === '1';
+        const words = document.createElement('span'); words.textContent = description;
+        const hint = document.createElement('small'); hint.textContent = input.disabled ? 'Ya está desactivada' : recommended === '1' ? 'Sugerida por la TV' : 'Opcional';
+        words.append(hint); label.append(input, words); choices.append(label);
+      }
+      const stats = new Map(readTable(state).map(parts => [parts[0], parts[1]]));
+      document.getElementById('tvStats').textContent = `${stats.get('RAM') || '—'} MB de RAM disponibles · ${stats.get('LIBRE') || '—'} MB de almacenamiento libres`;
+      reviewed = true;
+    } finally {
+      if (revision === reviewRevision) reviewing = false;
+      syncCareControls();
     }
-    const stats = new Map(readTable(state).map(parts => [parts[0], parts[1]]));
-    document.getElementById('tvStats').textContent = `${stats.get('RAM') || '—'} MB de RAM disponibles · ${stats.get('LIBRE') || '—'} MB de almacenamiento libres`;
-    reviewed = true;
   }
   async function maintain(operation, selected = []) {
-    if (careBusy) throw new Error('Ya hay una operación de mantenimiento en curso.');
+    if (careBusy || reviewing) throw new Error('Ya hay una operación de mantenimiento en curso.');
+    if (!client.connected) throw new Error('La TV no está conectada. Revisa su estado antes de continuar.');
+    reviewed = false; reviewRevision++;
     careBusy = true;
-    choices.disabled = true;
+    syncCareControls();
     try {
       const args = { do: operation };
       if (operation === 'aplicar') args.pkgs = selected.length ? selected.join(',') : 'ninguna';
       const result = await client.call('/opt', args, { text: true, timeout: 120000 });
-      const failures = readTable(result).filter(row => row[0] === 'ERROR' || row[0] === 'ERR');
+      const rows = readTable(result);
+      if (!rows.some(row => ['OK', 'CACHE', 'ANIM', 'ERR', 'ERROR'].includes(row[0]))) throw new Error('La TV no confirmó el resultado. Revisa su estado antes de repetir.');
+      const failures = rows.filter(row => row[0] === 'ERROR' || row[0] === 'ERR');
       report(failures.length ? 'La TV terminó con incidencias. Revisa el estado antes de repetir.' : 'La TV terminó la operación. Puedes revisar su estado de nuevo.');
-      reviewed = false;
-    } finally { careBusy = false; choices.disabled = false; }
+    } finally { careBusy = false; syncCareControls(); }
   }
   document.getElementById('refreshApps').onclick = event => perform(event.currentTarget, refreshApps);
   document.getElementById('refreshCare').onclick = event => perform(event.currentTarget, refreshCare);
@@ -76,8 +94,9 @@ export function mountLibrary(client, perform, report) {
     if (confirm('¿Pedir a la TV que reactive las apps y restaure los ajustes que modificó su optimizador?')) perform(event.currentTarget, () => maintain('revertir'));
   };
   client.addEventListener('status', () => {
-    if (!client.connected) { reviewed = false; choices.disabled = true; }
-    else if (!careBusy) choices.disabled = false;
+    if (!client.connected) { reviewed = false; reviewing = false; reviewRevision++; }
+    syncCareControls();
   });
+  syncCareControls();
   return { refreshApps };
 }

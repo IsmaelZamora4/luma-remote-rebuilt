@@ -77,6 +77,7 @@ export const test = base.extend({
         model,
         reset() { model.requests = []; model.commands = []; model.operations = []; model.authorized = true; model.reachable = true; model.deviceName = 'Tablet'; },
         closeSockets() { for (const peer of websocket.clients) peer.terminate(); },
+        broadcast(status) { for (const peer of websocket.clients) peer.send(JSON.stringify(status)); },
         async changeRelease() { await writeFile(releasePath, release.replace(/export const RELEASE = '[^']+'/, "export const RELEASE = 'fixture-next'")); },
         async restoreRelease() { await writeFile(releasePath, release); },
       });
