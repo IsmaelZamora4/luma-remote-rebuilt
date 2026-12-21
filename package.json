@@ -1,0 +1,17 @@
+{
+  "name": "luma-remote",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Independent local TV remote PWA with a Caddy HTTPS bridge",
+  "license": "MIT",
+  "scripts": {
+    "prepare:release": "node tools/release.mjs",
+    "check": "node tools/release.mjs --verify && node --check web/main.js && node --check web/tv-client.js && node --check web/library.js && node --check web/household.js && node --check web/gestures.js && node --check web/install.js && node --check web/worker.js",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "ws": "8.23.4"
+  }
+}

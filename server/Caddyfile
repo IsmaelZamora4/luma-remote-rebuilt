@@ -1,0 +1,41 @@
+{
+	admin off
+	skip_install_trust
+	auto_https disable_redirects
+	storage file_system {
+		root {$LUMA_STORAGE:./.runtime/authority}
+	}
+}
+
+https://{$LUMA_ADDRESS:localhost}:{$LUMA_HTTPS_PORT:8443} {
+	bind {$LUMA_LISTEN:127.0.0.1}
+	tls internal
+	root * ./web
+	encode gzip
+	header {
+		Cache-Control "no-store"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+	}
+	@bridge path /bridge/ws /bridge/pair /bridge/pair/start /bridge/apps /bridge/api /bridge/opt /bridge/net /bridge/net/scan /bridge/net/name /bridge/net/forget /bridge/pc /bridge/adbpair /bridge/siri/new
+	handle @bridge {
+		uri strip_prefix /bridge
+		reverse_proxy {$LUMA_TELEVISION:127.0.0.1:8686} {
+			header_down -Content-Security-Policy
+			header_down Cache-Control "no-store"
+			transport http {
+				dial_timeout 3s
+				response_header_timeout 125s
+			}
+		}
+	}
+	@files path / /index.html /screen.css /main.js /tv-client.js /library.js /household.js /gestures.js /install.js /worker.js /release.js /app.webmanifest /mark.svg /touch.png /icon-192.png /icon-512.png
+	handle @files {
+		file_server
+	}
+	handle {
+		respond "Recurso no disponible" 404
+	}
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Luma Remote">
+  <meta name="description" content="Un mando local para tu Android TV. Simple, cercano y sin nube.">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/touch.png">
+  <link rel="stylesheet" href="/screen.css">
+  <script type="module" src="/main.js"></script>
+  <title>Luma Remote</title>
+</head>
+<body>
+  <a class="skip" href="#workspace">Ir al mando</a>
+  <aside class="rail">
+    <a class="identity" href="#mando" aria-label="Luma Remote, inicio"><img src="/mark.svg" alt="" width="40" height="40"><span>Luma<span class="identity-sub">REMOTE</span></span></a>
+    <p class="rail-caption">TU ESPACIO, CONECTADO</p>
+    <nav aria-label="Navegación principal">
+      <a href="#mando" data-page="mando" aria-current="page"><span aria-hidden="true">⌘</span>Mando</a>
+      <a href="#apps" data-page="apps"><span aria-hidden="true">▦</span>Aplicaciones</a>
+      <a href="#tv" data-page="tv"><span aria-hidden="true">▤</span>Cuidar la TV</a>
+      <a href="#red" data-page="red"><span aria-hidden="true">⌁</span>Mi red</a>
+      <a href="#ajustes" data-page="ajustes"><span aria-hidden="true">⚙</span>Ajustes</a>
+    </nav>
+    <p class="rail-foot">En casa.<br>Sin cuentas adicionales.</p>
+  </aside>
+  <main id="workspace" tabindex="-1">
+    <header class="page-heading">
+      <div><p class="eyebrow">LUMA / CONTROL LOCAL</p><h1 id="pageTitle">Tu momento de pausa.</h1></div>
+      <p id="connection" class="connection" role="status">Sin vincular</p>
+    </header>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <section id="pairing" class="pairing" aria-labelledby="pairTitle">
+      <div><p class="eyebrow">PRIMERA CONEXIÓN</p><h2 id="pairTitle">Hagamos sitio a tu TV.</h2><p>Abre NEO en la televisión y vincula este dispositivo con su código.</p></div>
+      <div class="pair-actions"><button id="requestCode" class="secondary">Mostrar código en la TV</button>
+        <form id="pairForm"><label for="pairCode">Código de 6 cifras</label><div class="input-action"><input id="pairCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000"><button class="primary" type="submit">Vincular</button></div></form>
+      </div>
+    </section>
+    <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+    <form id="adbForm" class="surface" hidden><h2>Autorizar la TV</h2><p>En las opciones de desarrollador de la TV, abre Depuración inalámbrica → Vincular dispositivo con código.</p><label for="adbCode">Código de vinculación de la TV</label><input id="adbCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required><label for="adbPort">Puerto mostrado en la TV (opcional)</label><input id="adbPort" inputmode="numeric" pattern="[0-9]{1,5}" maxlength="5"><button type="submit" class="primary">Autorizar</button></form>
+
+    <section data-view="mando" aria-label="Mando de televisión">
+      <div class="remote-layout">
+        <section class="surface remote">
+          <div class="section-heading"><div><p class="eyebrow">A TU RITMO</p><h2>El mando.</h2></div><button data-wire="power" data-connected class="power" aria-label="Encender o apagar la TV">⏻</button></div>
+          <div class="direction-pad" aria-label="Navegación de la TV">
+            <button class="north" data-key="19" data-connected aria-label="Arriba">↑</button>
+            <button class="west" data-key="21" data-connected aria-label="Izquierda">←</button>
+            <button class="accept" data-key="23" data-connected>Aceptar</button>
+            <button class="east" data-key="22" data-connected aria-label="Derecha">→</button>
+            <button class="south" data-key="20" data-connected aria-label="Abajo">↓</button>
+          </div>
+          <div class="remote-actions"><button data-key="4" data-connected>↶ <span>Atrás</span></button><button data-key="3" data-connected>⌂ <span>Inicio</span></button><button data-wire="l 23" data-connected>··· <span>Opciones</span></button></div>
+          <div class="media-controls"><button data-key="24" data-connected aria-label="Subir volumen">Vol +</button><button data-key="85" data-connected aria-label="Pausar o reproducir">Ⅱ / ▷</button><button data-key="25" data-connected aria-label="Bajar volumen">Vol −</button><button data-key="164" data-connected>Silencio</button></div>
+        </section>
+        <div class="side-tools">
+          <section class="surface pointer-card"><p class="eyebrow">DESLIZA Y ELIGE</p><h2>Un toque más cerca.</h2><div id="trackpad" class="trackpad" role="group" aria-label="Superficie táctil del puntero"><span>Mueve un dedo para apuntar.<br>Toca para elegir.</span></div><p class="helper">Mantén pulsado para abrir opciones. El mando de flechas es la alternativa por teclado.</p></section>
+          <form id="textForm" class="surface text-card"><label for="tvText">Escribe desde aquí.</label><div class="input-action"><input id="tvText" data-connected maxlength="500" autocomplete="off" placeholder="Buscar en la TV…"><button type="submit" data-connected class="primary">Enviar</button></div><p class="helper">Envía el texto y pulsa Intro en la TV.</p></form>
+        </div>
+      </div>
+    </section>
+
+    <section data-view="apps" aria-labelledby="appsTitle" hidden>
+      <div class="section-heading"><div><p class="eyebrow">LO QUE TE GUSTA</p><h2 id="appsTitle">Una pantalla, tus apps.</h2></div><button id="refreshApps" data-connected class="secondary">Actualizar</button></div>
+      <div id="appList" class="app-list"><p class="empty">Vincula la TV para ver sus aplicaciones.</p></div>
+    </section>
+
+    <section data-view="tv" aria-labelledby="careTitle" hidden>
+      <div class="section-heading"><div><p class="eyebrow">UN POCO DE ORDEN</p><h2 id="careTitle">Dale un respiro.</h2></div><button id="refreshCare" data-connected class="secondary">Revisar TV</button></div>
+      <p id="tvStats" class="helper">Consulta el estado antes de hacer cambios.</p>
+      <form id="careForm" class="surface"><fieldset id="careChoices"><legend>Aplicaciones que puedes desactivar</legend><p class="empty">Todavía no hay una revisión.</p></fieldset><div class="button-row"><button type="submit" data-connected class="primary">Aplicar selección</button><button id="clearCache" type="button" data-connected class="secondary">Limpiar caché</button><button id="undoCare" type="button" data-connected class="quiet">Deshacer cambios</button></div><p class="helper">La TV gestiona la lista y la reversión. Desactivar apps no las desinstala. La caché eliminada no se restaura al deshacer.</p></form>
+    </section>
+
+    <section data-view="red" aria-labelledby="networkTitle" hidden>
+      <div class="section-heading"><div><p class="eyebrow">CERCA DE TI</p><h2 id="networkTitle">Quién está en casa.</h2></div><button id="scanNetwork" data-connected class="secondary">Buscar dispositivos</button></div>
+      <p class="helper">La TV detecta los equipos. Un dispositivo sin nombre no implica por sí solo un problema de seguridad.</p>
+      <ul id="deviceList" class="device-list"><li class="empty">Vincula la TV para consultar su red.</li></ul>
+    </section>
+
+    <section data-view="ajustes" aria-labelledby="settingsTitle" hidden>
+      <h2 id="settingsTitle">A tu manera.</h2>
+      <div class="settings-layout">
+        <section class="surface"><p class="eyebrow">EN TU IPHONE</p><h3>Siempre a mano.</h3><p>En Safari, pulsa Compartir → Añadir a pantalla de inicio.</p><p id="pwaState" role="status">Preparando el modo sin conexión…</p><button id="installUpdate" class="primary" hidden>Instalar nueva interfaz</button><p class="helper">Se guarda la interfaz, nunca las órdenes. La TV y el PC necesitan conexión para responder.</p></section>
+        <section class="surface"><p class="eyebrow">ESTE DISPOSITIVO</p><h3>Tu conexión.</h3><p id="deviceState">Todavía no está vinculado.</p><button id="forgetDevice" class="secondary">Desvincular este dispositivo</button><p class="helper">Para revocar también el acceso en la TV, usa la opción de NEO para olvidar celulares.</p></section>
+        <section class="surface"><p class="eyebrow">TAMBIÉN TU ORDENADOR</p><h3>Un último clic.</h3><p id="pcState">Consulta si la TV tiene configurado el control del PC.</p><div class="button-row"><button id="refreshPc" data-connected class="secondary">Consultar</button><button data-pc="on" data-connected>Encender PC</button><button data-pc="sleep" data-connected>Suspender PC</button><button data-pc="off" data-connected>Apagar PC</button></div><p class="helper">Si apagas el mismo PC que ejecuta Caddy, perderás el control desde el iPhone.</p></section>
+        <section class="surface"><p class="eyebrow">CON TU VOZ</p><h3>Un atajo para Siri.</h3><label for="shortcutAction">Elige una acción</label><select id="shortcutAction"><option value="on">Encender la TV</option><option value="off">Apagar la TV</option><option value="pause">Pausar</option><option value="mute">Silenciar</option><option value="vol_up">Subir volumen</option><option value="vol_down">Bajar volumen</option><option value="pc_on">Encender el PC</option></select><button id="createShortcut" data-connected class="secondary">Crear enlace de atajo</button><label for="shortcutUrl" class="helper">Enlace privado para «Obtener contenido de URL» en Atajos</label><textarea id="shortcutUrl" rows="3" readonly placeholder="El enlace aparecerá aquí."></textarea><button id="copyShortcut" class="quiet" disabled>Copiar enlace</button><p class="helper">El enlace autoriza una acción. No lo compartas. Usa el nombre que prefieras para tu atajo.</p></section>
+      </div>
+    </section>
+    <footer>Luma Remote <span>·</span> Control local, sin prisas.</footer>
+  </main>
+</body>
+</html>
